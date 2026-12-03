@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicationRow from '../../components/PublicationRow.astro';
+import {
+  allAuthors,
+  getPublished,
+  site,
+  type Author,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  return allAuthors.map((author) => ({
+    params: { slug: author.id },
+    props: { author },
+  }));
+}
+
+interface Props {
+  author: Author;
+}
+const { author } = Astro.props;
+const published = await getPublished();
+const contributions = published.filter((entry) => entry.data.authors.includes(author.id));
+---
+<BaseLayout
+  title={author.name}
+  description={`${author.name} — ${author.focus}. Contributions to ${site.name}.`}
+>
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb" style="padding-top:1.2rem">
+      <a href="/">Home</a><span aria-hidden="true">/</span>
+      <a href="/about#contributors">Contributors</a><span aria-hidden="true">/</span>
+      <span>{author.name}</span>
+    </nav>
+
+    <header class="author-head">
+      <div class="author-mark" aria-hidden="true">{author.initials}</div>
+      <div>
+        <p class="label" style="margin-bottom:0.45rem" data-pagefind-ignore>{author.studentId}</p>
+        <h1 class="page-title" style="font-size:clamp(1.9rem,4vw,3rem)">{author.name}</h1>
+        <p class="contributor-focus">{author.focus}</p>
+        <p class="author-bio">{author.bio}</p>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="contributions-title">
+      <div class="section-head">
+        <h2 class="section-title" id="contributions-title">Published contributions</h2>
+        <span class="label">{contributions.length} pieces</span>
+      </div>
+
+      {contributions.length > 0 ? (
+        <ol class="index-list">
+          {contributions.map((entry, index) => (
+            <PublicationRow entry={entry} index={index} />
+          ))}
+        </ol>
+      ) : (
+        <div class="empty-state">
+          <h2>No published contributions yet</h2>
+          <p>This contributor’s work will appear here once it passes editorial review.</p>
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>

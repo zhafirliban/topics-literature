@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { allCategories, site } from '../lib/content';
+---
+<BaseLayout
+  title="Search"
+  description={`Search published articles, reflections and encounters in ${site.name}.`}
+>
+  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span>Search</span>
+      </nav>
+      <h1 class="page-title">Search the archive</h1>
+      <p class="page-lede">
+        Full-text search across every published article, reflection and encounter. Results link
+        directly to the page; the index is generated at build time and runs entirely in your
+        browser.
+      </p>
+    </header>
+
+    <div class="search-shell">
+      <div id="search" aria-label="Search publications"></div>
+
+      <div id="search-fallback" class="search-fallback" hidden>
+        <p>
+          <strong>The search index is not available in this build.</strong>
+          This happens in the development server, where the index has not been generated yet.
+          Run a production build and preview it to test search, or browse the archive directly.
+        </p>
+        <p style="margin-top:0.8rem">
+          <a class="link-arrow" href="/articles">Browse all articles <Icon name="arrow" /></a>
+        </p>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="browse-title">
+      <div class="section-head">
+        <h2 class="section-title" id="browse-title">Browse by topic</h2>
+        <a class="link-arrow" href="/articles">All articles <Icon name="arrow" /></a>
+      </div>
+      <nav class="filter-bar" aria-label="Browse by topic">
+        {allCategories.map((category) => (
+          <a class="filter-chip" href={`/articles/category/${category.id}`}>{category.label}</a>
+        ))}
+      </nav>
+    </section>
+  </div>
+
+  <script src="/pagefind/pagefind-ui.js" is:inline></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      var fallback = document.getElementById('search-fallback');
+      var mount = document.getElementById('search');
+      try {
+        if (!window.PagefindUI) {
+          if (mount) mount.hidden = true;
+          if (fallback) fallback.hidden = false;
+          return;
+        }
+        new window.PagefindUI({
+          element: '#search',
+          showImages: false,
+          showSubResults: true,
+          bundlePath: '/pagefind/',
+        });
+      } catch (error) {
+        if (mount) mount.hidden = true;
+        if (fallback) fallback.hidden = false;
+      }
+    });
+  </script>
+</BaseLayout>

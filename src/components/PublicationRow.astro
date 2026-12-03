@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import {
+  authorsOf,
+  byline,
+  contentLabel,
+  formatDate,
+  publicationUrl,
+  type Publication,
+} from '../lib/content';
+
+interface Props {
+  entry: Publication;
+  index?: number;
+  showDate?: boolean;
+}
+
+const { entry, index = 0, showDate = true } = Astro.props;
+const href = publicationUrl(entry);
+const authors = authorsOf(entry);
+---
+<li class="index-row" data-reveal style={`--i:${index}`}>
+  <a class="index-link" href={href}>
+    {showDate && (
+      <time class="index-date" datetime={entry.data.publishedAt.toISOString()}>
+        {formatDate(entry.data.publishedAt)}
+      </time>
+    )}
+    <span class="index-body">
+      <span class="index-kicker">{contentLabel(entry)}</span>
+      <span class="index-title">{entry.data.title}</span>
+      <span class="index-desc">{entry.data.description}</span>
+      <span class="index-authors">
+        {authors.map((author) => author.name).join(' · ')}
+      </span>
+    </span>
+    <Icon name="arrow" class="index-arrow" />
+    <span class="visually-hidden">Read {entry.data.title} by {byline(entry)}</span>
+  </a>
+</li>

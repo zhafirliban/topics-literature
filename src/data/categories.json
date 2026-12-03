@@ -1,0 +1,32 @@
+[
+  {
+    "id": "identity-society",
+    "label": "Identity & Society",
+    "courseTopic": "Topic A · Intersectionality and Identity",
+    "description": "How race, class, gender and family shape who gets to be a subject — and who is written as a background."
+  },
+  {
+    "id": "culture-globalization",
+    "label": "Culture & Globalization",
+    "courseTopic": "Topic B · Global and Transnational Literature",
+    "description": "Migration, translation and the unequal geography of belonging in a world that moves."
+  },
+  {
+    "id": "environment-justice",
+    "label": "Environment & Justice",
+    "courseTopic": "Topic C · Environmental and Ecocritical Approaches",
+    "description": "Landscapes as evidence: slow violence, dispossession and the stories told about nature."
+  },
+  {
+    "id": "media-adaptation",
+    "label": "Media & Adaptation",
+    "courseTopic": "Topic D · Adaptation and Media Studies",
+    "description": "What changes when a novel becomes a series, and who controls the frame."
+  },
+  {
+    "id": "technology-humanities",
+    "label": "Technology & Humanities",
+    "courseTopic": "Topic D · Digital Humanities",
+    "description": "Reading machines, machine reading and the human questions that remain."
+  }
+]

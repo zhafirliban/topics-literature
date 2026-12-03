@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { render } from 'astro:content';
+import {
+  allAuthors,
+  allCategories,
+  allLocations,
+  authorUrl,
+  getPublished,
+  site,
+} from '../lib/content';
+
+const published = await getPublished();
+const conclusion = published.find((entry) => entry.data.contentType === 'final-conclusion');
+const rendered = conclusion ? await render(conclusion) : null;
+const Content = rendered?.Content;
+
+const countFor = (id: string) =>
+  published.filter((entry) => entry.data.category === id).length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${site.name}`,
+  url: new URL('/about', site.url).href,
+  description: site.mission,
+  inLanguage: 'en',
+};
+---
+<BaseLayout title="About" description={`${site.name}: mission, the four contributors, topic coverage and the group’s final conclusion.`} jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span>About</span>
+      </nav>
+      <h1 class="page-title">A course project, made public</h1>
+      <p class="page-lede">
+        {site.name} is the final project for {site.course}, {site.term}. It is written and
+        maintained by four students, built to be read by anyone, and kept online as a portfolio
+        after the semester ends.
+      </p>
+      <div class="page-meta">
+        <span>{site.groupName}</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{site.citationStyle}</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Public · no accounts</span>
+      </div>
+    </header>
+
+    <section class="about-grid" aria-labelledby="mission-title">
+      <div class="about-side">
+        <h2 id="mission-title">Why a magazine?</h2>
+        <p>{site.mission}</p>
+        <p style="margin-top:1rem">
+          The course asks for a digital portfolio: close reading, theory, individual reflection
+          and a public-facing editorial. A magazine is the form that lets those pieces speak to
+          each other instead of sitting in separate folders.
+        </p>
+        <p style="margin-top:1rem">
+          Everything here is static. There are no reader accounts, no tracking scripts and no
+          database. Content is written in Markdown, checked at build time and published from
+          version control.
+        </p>
+      </div>
+
+      <div>
+        <h2 id="contributors" style="font-size:clamp(1.5rem,2.4vw,2rem);margin-bottom:1rem">Contributors</h2>
+        <div>
+          {allAuthors.map((author) => (
+            <article class="contributor">
+              <div class="author-mark" style="width:2.8rem;height:2.8rem;font-size:1rem" aria-hidden="true">
+                {author.initials}
+              </div>
+              <div>
+                <h3 class="contributor-name">
+                  <a href={authorUrl(author)} style="text-decoration:none">{author.name}</a>
+                </h3>
+                <p class="contributor-focus" data-pagefind-ignore>{author.studentId} · {author.focus}</p>
+                <p class="contributor-bio">{author.bio}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="coverage" aria-labelledby="coverage-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="coverage-title">Topic coverage</h2>
+          <p class="section-sub">The course maps five theoretical topics onto four portfolio categories. This index shows where each topic is covered.</p>
+        </div>
+        <a class="link-arrow" href="/literary-map">Places: {allLocations.length} <Icon name="arrow" /></a>
+      </div>
+
+      <table class="coverage-table">
+        <caption>Public categories and mapped course topics</caption>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">Course topic</th>
+            <th scope="col">Analyses</th>
+          </tr>
+        </thead>
+        <tbody>
+          {allCategories.map((category) => (
+            <tr>
+              <th scope="row" style="font-family:var(--font-body);font-size:0.95rem;letter-spacing:0;text-transform:none;color:var(--color-ink)">
+                <a href={`/articles/category/${category.id}`} style="text-decoration:none">{category.label}</a>
+              </th>
+              <td>{category.courseTopic}</td>
+              <td>{countFor(category.id)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="conclusion" aria-labelledby="conclusion-title">
+      <div class="section-head">
+        <div>
+          <p class="label" style="margin-bottom:0.4rem">Academic journey · Final conclusion</p>
+          <h2 class="section-title" id="conclusion-title">{conclusion?.data.title ?? 'Final conclusion'}</h2>
+          {conclusion && <p class="section-sub">{conclusion.data.description}</p>}
+        </div>
+        <span class="label">Group · 300–600 words</span>
+      </div>
+
+      {Content ? (
+        <div class="prose">
+          <Content />
+        </div>
+      ) : (
+        <div class="empty-state">
+          <h2>The conclusion is being reviewed</h2>
+          <p>It will be published here before the course deadline.</p>
+        </div>
+      )}
+    </section>
+
+    <section class="section" aria-labelledby="method-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="method-title">Editorial method</h2>
+          <p class="section-sub">How a piece gets from a draft to this page.</p>
+        </div>
+        <a class="link-arrow" href="/search">Search the archive <Icon name="arrow" /></a>
+      </div>
+      <ol class="prose" style="border-left:1px solid var(--color-rule);padding-left:1.4rem;max-width:62ch">
+        <li>Original writing, with sources traced to a real edition or article.</li>
+        <li>Peer review for accuracy, citation style, rights and accessibility.</li>
+        <li>Schema and reference checks at build time; a broken link blocks deployment.</li>
+        <li>Publication from version control, with the previous release kept for rollback.</li>
+      </ol>
+    </section>
+  </div>
+</BaseLayout>

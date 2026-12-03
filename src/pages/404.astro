@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout title="Page not found" description="The page you requested does not exist." noindex>
+  <div class="wrap">
+    <div class="not-found">
+      <p class="code" aria-hidden="true">404</p>
+      <h1>This page is not in the archive</h1>
+      <p>
+        The link may be broken, the piece may have been withdrawn, or the address may have a
+        typo. The reading still starts somewhere.
+      </p>
+      <div class="not-found-actions">
+        <a class="btn" href="/">Return home <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href="/articles">Browse articles</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

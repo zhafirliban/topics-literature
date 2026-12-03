@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Literary Hub">
+  <rect width="64" height="64" fill="#2d3b31"/>
+  <path d="M14 18.5A4.5 4.5 0 0 1 18.5 14H50v34H18.5A4.5 4.5 0 0 0 14 52.5z" fill="#ece7d8"/>
+  <path d="M14 52.5A4.5 4.5 0 0 1 18.5 48H50v4H18.5A4.5 4.5 0 0 1 14 52.5z" fill="#d8cfb8"/>
+  <path d="M23 24h18M23 31h18M23 38h11" stroke="#2d3b31" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M46 14h6v16l-3-3-3 3z" fill="#a63a2e"/>
+</svg>

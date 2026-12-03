@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShareButton from '../../components/ShareButton.astro';
+import { render } from 'astro:content';
+import {
+  authorUrl,
+  authorsOf,
+  byline,
+  contentLabel,
+  formatDate,
+  formatIso,
+  getPublished,
+  locationsOf,
+  site,
+  type Publication,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const published = await getPublished();
+  return published
+    .filter(
+      (entry) =>
+        entry.data.contentType === 'academic-reflection' ||
+        entry.data.contentType === 'literary-encounter',
+    )
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: Publication;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const authors = authorsOf(entry);
+const places = locationsOf(entry);
+const canonical = new URL(`/reflections/${entry.id}`, site.url).href;
+const isEncounter = entry.data.contentType === 'literary-encounter';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: formatIso(entry.data.publishedAt),
+  inLanguage: 'en',
+  url: canonical,
+  mainEntityOfPage: canonical,
+  author: authors.map((author) => ({ '@type': 'Person', name: author.name })),
+  publisher: { '@type': 'Organization', name: site.name, url: site.url },
+};
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  kind="article"
+  publishedAt={entry.data.publishedAt}
+  authorNames={authors.map((author) => author.name)}
+  section={contentLabel(entry)}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/reflections">Reflections</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{entry.data.title}</span>
+      </nav>
+      <p class="label" style="margin-bottom:0.7rem">{contentLabel(entry)}</p>
+      <h1 class="page-title">{entry.data.title}</h1>
+      <p class="page-lede">{entry.data.description}</p>
+      <div class="page-meta">
+        {authors.map((author) => <a href={authorUrl(author)}>{author.name}</a>)}
+        <span class="dot" aria-hidden="true"></span>
+        <time datetime={entry.data.publishedAt.toISOString()}>{formatDate(entry.data.publishedAt)}</time>
+        {isEncounter && entry.data.encounterOption && (
+          <>
+            <span class="dot" aria-hidden="true"></span>
+            <span>Option {entry.data.encounterOption}</span>
+          </>
+        )}
+      </div>
+    </header>
+
+    <div class="article-grid">
+      <aside class="article-rail" data-pagefind-ignore aria-label="Piece details">
+        <div class="rail-block">
+          <span class="label">Written by</span>
+          {authors.map((author) => (
+            <a href={authorUrl(author)}>{author.name}</a>
+          ))}
+          {authors[0] && <p class="roster-id" data-pagefind-ignore>{authors[0].studentId}</p>}
+        </div>
+        <div class="rail-block">
+          <span class="label">Published</span>
+          <p><time datetime={entry.data.publishedAt.toISOString()}>{formatDate(entry.data.publishedAt)}</time></p>
+        </div>
+        {isEncounter && (
+          <div class="rail-block">
+            <span class="label">Encounter option</span>
+            <p>{entry.data.encounterOption === 'A' ? 'A · Spatial / ecological politics' : 'B · Adaptation / world-building'}</p>
+          </div>
+        )}
+        {places.length > 0 && (
+          <div class="rail-block">
+            <span class="label">Places</span>
+            {places.map((place) => (
+              <a href={`/literary-map#${place.id}`}>{place.name}</a>
+            ))}
+          </div>
+        )}
+        <ShareButton url={canonical} title={entry.data.title} />
+      </aside>
+
+      <article>
+        <div class="prose">
+          <Content />
+        </div>
+        <footer class="article-foot" data-pagefind-ignore>
+          <span>Signed by {byline(entry)}</span>
+          <a href={isEncounter ? '/reflections#literary-encounters' : '/reflections#academic-reflections'}>
+            Back to {isEncounter ? 'encounters' : 'reflections'}
+          </a>
+        </footer>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

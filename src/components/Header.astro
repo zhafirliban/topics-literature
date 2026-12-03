@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/articles', label: 'Articles' },
+  { href: '/reflections', label: 'Reflections' },
+  { href: '/literary-map', label: 'Literary Map' },
+  { href: '/about', label: 'About' },
+];
+
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+---
+<header class="site-header" data-pagefind-ignore>
+  <div class="wrap header-inner">
+    <a class="wordmark" href="/" aria-label="Literary Hub — home">
+      <Icon name="book" />
+      <span>
+        <span class="wordmark-text">Literary Hub</span>
+        <span class="wordmark-sub">SSE 313 · Gasal 2026</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      {links.map((link) => (
+        <a class="nav-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))}
+      <a class="nav-utility" href="/search">
+        <Icon name="search" />
+        Search
+      </a>
+    </nav>
+
+    <details class="mobile-menu">
+      <summary>Menu <Icon name="menu" class="h-4 w-4" /></summary>
+      <div class="mobile-menu-panel">
+        {links.map((link) => (
+          <a class="nav-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))}
+        <a class="nav-link" href="/search" aria-current={isCurrent('/search') ? 'page' : undefined}>
+          Search
+        </a>
+      </div>
+    </details>
+  </div>
+</header>

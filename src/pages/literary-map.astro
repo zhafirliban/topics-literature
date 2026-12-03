@@ -1,0 +1,256 @@
+---
+import 'leaflet/dist/leaflet.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allCategories, allLocations, getPublished, publicationUrl } from '../lib/content';
+
+const published = await getPublished();
+
+const mapData = allLocations.map((location) => {
+  const entries = published.filter((entry) => entry.data.locations.includes(location.id));
+  const categoryIds = [...new Set(entries.map((entry) => entry.data.category).filter(Boolean))] as string[];
+  return {
+    id: location.id,
+    name: location.name,
+    region: location.region,
+    lat: location.lat,
+    lng: location.lng,
+    context: location.context,
+    source: location.source,
+    categoryIds,
+    articles: entries.map((entry) => ({ title: entry.data.title, href: publicationUrl(entry) })),
+  };
+});
+
+const usedCategories = allCategories.filter((category) =>
+  mapData.some((location) => location.categoryIds.includes(category.id)),
+);
+
+const covered = mapData.filter((location) => location.articles.length > 0).length;
+---
+<BaseLayout
+  title="Literary Map"
+  description="An interactive map of the real places behind the texts in Literary Hub, with an equivalent text list and article links."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span>Literary Map</span>
+      </nav>
+      <h1 class="page-title">Where the texts happen</h1>
+      <p class="page-lede">
+        Literature is not placeless. This map records locations that can be defended from the
+        texts and their histories — a hometown, a delta, a city a narrator leaves. Fictional or
+        uncertain settings are not pinned.
+      </p>
+      <div class="page-meta">
+        <span>{mapData.length} locations</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{covered} linked to published work</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Equivalent text list below</span>
+      </div>
+    </header>
+
+    <div class="map-shell">
+      <div class="map-tools">
+        <label class="map-select" for="map-filter">
+          Filter by topic
+          <select id="map-filter">
+            <option value="all">All places ({mapData.length})</option>
+            {usedCategories.map((category) => (
+              <option value={category.id}>{category.label}</option>
+            ))}
+          </select>
+        </label>
+        <p class="label" id="map-status" role="status" aria-live="polite">
+          Showing all {mapData.length} places
+        </p>
+      </div>
+
+      <div class="map-frame">
+        <div
+          id="literary-map"
+          role="region"
+          aria-label="Interactive world map of literary locations"
+        ></div>
+        <noscript>
+          <p class="search-fallback" style="margin:1rem">
+            The interactive map requires JavaScript. Every location, its literary context and
+            linked articles are listed below in full.
+          </p>
+        </noscript>
+      </div>
+
+      <h2 class="section-title" style="font-size:1.4rem;margin-top:2.2rem;margin-bottom:0.35rem" id="location-list-title">
+        Locations in text
+      </h2>
+      <p class="section-sub" style="margin-bottom:1rem">
+        The same information as the map, readable by keyboard and without JavaScript.
+      </p>
+
+      <ul class="location-list" aria-labelledby="location-list-title">
+        {mapData.map((location) => (
+          <li id={location.id} data-location-categories={location.categoryIds.join(' ')}>
+            <h3 class="location-name">{location.name}</h3>
+            <p class="location-coords">
+              {location.region} · {location.lat.toFixed(2)}°, {location.lng.toFixed(2)}°
+            </p>
+            <p class="location-context">{location.context}</p>
+            <p class="location-source">Source: {location.source}</p>
+            <div class="location-articles">
+              {location.articles.length > 0 ? (
+                location.articles.map((article) => <a href={article.href}>{article.title}</a>)
+              ) : (
+                <span class="label">No published article linked yet</span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <script is:inline type="application/json" id="map-data" set:html={JSON.stringify(mapData)} />
+
+  <script>
+    import L from 'leaflet';
+
+    const element = document.getElementById('literary-map');
+    const status = document.getElementById('map-status');
+    const filter = document.getElementById('map-filter') as HTMLSelectElement | null;
+    const dataElement = document.getElementById('map-data');
+    const rows = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-location-categories]'),
+    );
+
+    type MapLocation = {
+      id: string;
+      name: string;
+      region: string;
+      lat: number;
+      lng: number;
+      context: string;
+      source: string;
+      categoryIds: string[];
+      articles: { title: string; href: string }[];
+    };
+
+    const escapeHtml = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          })[character] ?? character,
+      );
+
+    function updateRows(selected: string) {
+      let visible = 0;
+      for (const row of rows) {
+        const categories = (row.dataset.locationCategories ?? '').split(' ').filter(Boolean);
+        const show = selected === 'all' || categories.includes(selected);
+        row.hidden = !show;
+        if (show) visible += 1;
+      }
+      return visible;
+    }
+
+    try {
+      const data: MapLocation[] = JSON.parse(dataElement?.textContent ?? '[]');
+
+      if (element && data.length > 0) {
+        const map = L.map(element, {
+          center: [22, 18],
+          zoom: 2,
+          minZoom: 2,
+          maxZoom: 7,
+          scrollWheelZoom: false,
+          worldCopyJump: true,
+          keyboard: true,
+        });
+
+        map.attributionControl.setPrefix('');
+        map.attributionControl.addAttribution('Boundaries: Natural Earth (public domain)');
+
+        fetch('/geo/world-110m.geojson')
+          .then((response) => {
+            if (!response.ok) throw new Error('map data unavailable');
+            return response.json();
+          })
+          .then((geo) => {
+            L.geoJSON(geo, {
+              style: {
+                color: '#9aa08f',
+                weight: 0.6,
+                fillColor: '#dfe3d3',
+                fillOpacity: 1,
+                interactive: false,
+              },
+            }).addTo(map);
+          })
+          .catch(() => {
+            if (status) status.textContent = 'Basemap unavailable; markers and list still work.';
+          });
+
+        const markers = new Map<string, L.CircleMarker>();
+        const layer = L.layerGroup().addTo(map);
+
+        for (const location of data) {
+          const marker = L.circleMarker([location.lat, location.lng], {
+            radius: 6,
+            color: '#f6f2e6',
+            weight: 1.5,
+            fillColor: '#a63a2e',
+            fillOpacity: 1,
+          });
+
+          const links = location.articles
+            .map((article) => `<li><a href="${escapeHtml(article.href)}">${escapeHtml(article.title)}</a></li>`)
+            .join('');
+
+          marker.bindPopup(
+            `<div class="map-popup">
+              <span class="label">${escapeHtml(location.region)}</span>
+              <h3>${escapeHtml(location.name)}</h3>
+              <p>${escapeHtml(location.context)}</p>
+              <ul>${links || '<li>No published article linked yet.</li>'}</ul>
+            </div>`,
+            { maxWidth: 300 },
+          );
+
+          marker.bindTooltip(location.name, { direction: 'top', offset: [0, -6] });
+          markers.set(location.id, marker);
+          marker.addTo(layer);
+        }
+
+        const applyFilter = () => {
+          const selected = filter?.value ?? 'all';
+          layer.clearLayers();
+          for (const location of data) {
+            if (selected === 'all' || location.categoryIds.includes(selected)) {
+              markers.get(location.id)?.addTo(layer);
+            }
+          }
+          const visible = updateRows(selected);
+          if (status) {
+            status.textContent =
+              selected === 'all'
+                ? `Showing all ${visible} places`
+                : `Showing ${visible} of ${data.length} places`;
+          }
+        };
+
+        filter?.addEventListener('change', applyFilter);
+        applyFilter();
+      }
+    } catch {
+      if (status) {
+        status.textContent = 'The interactive map could not load. Use the list below.';
+      }
+    }
+  </script>
+</BaseLayout>

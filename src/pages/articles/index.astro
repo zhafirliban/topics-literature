@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PublicationRow from '../../components/PublicationRow.astro';
+import { allCategories, getPublished, site } from '../../lib/content';
+
+const published = await getPublished();
+const articles = published.filter(
+  (entry) => entry.data.contentType === 'critical-analysis' || entry.data.contentType === 'editorial',
+);
+const countFor = (id: string) =>
+  articles.filter((entry) => entry.data.category === id).length;
+---
+<BaseLayout
+  title="Articles"
+  description={`Critical analyses and the group editorial from ${site.name}, a student-run literary magazine on contemporary social issues.`}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span>Articles</span>
+      </nav>
+      <h1 class="page-title">Criticism, close up</h1>
+      <p class="page-lede">
+        Five novels, read against the course’s theoretical topics. Each essay pairs textual
+        evidence with a contemporary social question; citations follow MLA 9.
+      </p>
+      <div class="page-meta">
+        <span>{articles.length} published</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Newest first</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>English</span>
+      </div>
+    </header>
+
+    <nav class="filter-bar" aria-label="Filter articles by topic">
+      <span class="filter-label">Topic</span>
+      <a class="filter-chip" href="/articles" aria-current="page">All ({articles.length})</a>
+      {allCategories.map((category) => (
+        <a class="filter-chip" href={`/articles/category/${category.id}`}>
+          {category.label} ({countFor(category.id)})
+        </a>
+      ))}
+    </nav>
+
+    {articles.length > 0 ? (
+      <ol class="index-list">
+        {articles.map((entry, index) => (
+          <PublicationRow entry={entry} index={index} />
+        ))}
+      </ol>
+    ) : (
+      <div class="empty-state">
+        <h2>No articles yet</h2>
+        <p>Published analyses will appear here once the editorial review is complete.</p>
+        <a class="btn btn--ghost" href="/">Return home <Icon name="arrow" /></a>
+      </div>
+    )}
+  </div>
+</BaseLayout>

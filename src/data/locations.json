@@ -1,0 +1,47 @@
+[
+  {
+    "id": "lorain-ohio",
+    "name": "Lorain, Ohio",
+    "region": "United States",
+    "lat": 41.4528,
+    "lng": -82.1824,
+    "context": "The small industrial town where Toni Morrison grew up and the model for the fictional Lorain of The Bluest Eye. Its steel mills and segregated neighbourhoods frame Pecola Breedlove’s story.",
+    "source": "Toni Morrison, The Bluest Eye (1970); Morrison’s 1993 Nobel lecture on place and memory."
+  },
+  {
+    "id": "lagos-nigeria",
+    "name": "Lagos",
+    "region": "Nigeria",
+    "lat": 6.5244,
+    "lng": 3.3792,
+    "context": "The city Ifemelu leaves in Americanah and returns to years later. Lagos is where the novel tests whether a returnee can belong to the place that made her.",
+    "source": "Chimamanda Ngozi Adichie, Americanah (2013)."
+  },
+  {
+    "id": "princeton-new-jersey",
+    "name": "Princeton, New Jersey",
+    "region": "United States",
+    "lat": 40.3573,
+    "lng": -74.6672,
+    "context": "A university town in Americanah where academic belonging and racial legibility are negotiated in seminars, parties and the pages of a blog.",
+    "source": "Chimamanda Ngozi Adichie, Americanah (2013)."
+  },
+  {
+    "id": "sundarbans",
+    "name": "The Sundarbans",
+    "region": "India and Bangladesh",
+    "lat": 21.9497,
+    "lng": 88.9,
+    "context": "The tidal delta of The Hungry Tide, where embankments, tigers and refugee resettlement make environmental risk inseparable from political dispossession.",
+    "source": "Amitav Ghosh, The Hungry Tide (2004); Ghosh, The Great Derangement (2016)."
+  },
+  {
+    "id": "ho-chi-minh-city",
+    "name": "Ho Chi Minh City",
+    "region": "Vietnam",
+    "lat": 10.8231,
+    "lng": 106.6297,
+    "context": "Saigon after 1975 in The Sympathizer: the city the narrator leaves, and the place against which his double life in Los Angeles is measured.",
+    "source": "Viet Thanh Nguyen, The Sympathizer (2015)."
+  }
+]

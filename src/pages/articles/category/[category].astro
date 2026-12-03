@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import PublicationRow from '../../../components/PublicationRow.astro';
+import { allCategories, getPublished, site } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return allCategories.map((category) => ({
+    params: { category: category.id },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const published = await getPublished();
+const entries = published.filter(
+  (entry) =>
+    entry.data.category === category.id &&
+    (entry.data.contentType === 'critical-analysis' || entry.data.contentType === 'editorial'),
+);
+
+const countFor = (id: string) =>
+  published.filter(
+    (entry) =>
+      entry.data.category === id &&
+      (entry.data.contentType === 'critical-analysis' || entry.data.contentType === 'editorial'),
+  ).length;
+---
+<BaseLayout
+  title={category.label}
+  description={`${category.description} — ${category.courseTopic}.`}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/articles">Articles</a><span aria-hidden="true">/</span>
+        <span>{category.label}</span>
+      </nav>
+      <p class="label" style="margin-bottom:0.7rem">{category.courseTopic}</p>
+      <h1 class="page-title">{category.label}</h1>
+      <p class="page-lede">{category.description}</p>
+      <div class="page-meta">
+        <span>{entries.length} {entries.length === 1 ? 'article' : 'articles'}</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{site.citationStyle}</span>
+      </div>
+    </header>
+
+    <nav class="filter-bar" aria-label="Filter articles by topic">
+      <span class="filter-label">Topic</span>
+      <a class="filter-chip" href="/articles">All</a>
+      {allCategories.map((item) => (
+        <a
+          class="filter-chip"
+          href={`/articles/category/${item.id}`}
+          aria-current={item.id === category.id ? 'page' : undefined}
+        >
+          {item.label} ({countFor(item.id)})
+        </a>
+      ))}
+    </nav>
+
+    {entries.length > 0 ? (
+      <ol class="index-list">
+        {entries.map((entry, index) => (
+          <PublicationRow entry={entry} index={index} />
+        ))}
+      </ol>
+    ) : (
+      <div class="empty-state">
+        <h2>Nothing filed under this topic yet</h2>
+        <p>{category.label} has no published analysis at the moment. The editorial review may still be in progress.</p>
+        <a class="btn btn--ghost" href="/articles">See all articles <Icon name="arrow" /></a>
+      </div>
+    )}
+  </div>
+</BaseLayout>

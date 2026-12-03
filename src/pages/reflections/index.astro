@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { authorsOf, contentLabel, formatDate, getPublished, ofType, site } from '../../lib/content';
+
+const published = await getPublished();
+const reflections = ofType(published, 'academic-reflection');
+const encounters = ofType(published, 'literary-encounter');
+
+const groups = [
+  {
+    id: 'academic-reflections',
+    label: 'Academic reflections',
+    title: 'From reading to theory',
+    description:
+      'Each contributor writes about the shift from plot-summary reading to theoretical reading: the lens that challenged them, what surprised them, and how it connects to their plans after graduation.',
+    entries: reflections,
+  },
+  {
+    id: 'literary-encounters',
+    label: 'Literary encounters',
+    title: 'A text, a place, an argument',
+    description:
+      'Four individually signed encounters. Option A reads spatial or ecological politics in a studied text; Option B reads adaptation and world-building through theory. Each records which option it answers.',
+    entries: encounters,
+  },
+];
+---
+<BaseLayout
+  title="Reflections"
+  description={`Four academic reflections and four literary encounters from the contributors to ${site.name}.`}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span>Reflections</span>
+      </nav>
+      <h1 class="page-title">The academic journey</h1>
+      <p class="page-lede">
+        The portfolio’s individual writing: four reflections on learning to read theoretically,
+        and four encounters that put a single text under pressure. Every piece is signed and
+        published in full.
+      </p>
+      <div class="page-meta">
+        <span>{reflections.length} reflections</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{encounters.length} encounters</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Individually attributed</span>
+      </div>
+    </header>
+
+    {groups.map((group) => (
+      <section class="reflection-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+        <div class="section-head">
+          <div>
+            <p class="label" style="margin-bottom:0.4rem">{group.label}</p>
+            <h2 class="section-title" id={`${group.id}-title`}>{group.title}</h2>
+            <p class="section-sub">{group.description}</p>
+          </div>
+          <span class="label">{group.entries.length} pieces</span>
+        </div>
+
+        {group.entries.length > 0 ? (
+          <div>
+            {group.entries.map((entry, index) => {
+              const authors = authorsOf(entry);
+              return (
+                <a class="reflection-row" href={`/reflections/${entry.id}`} data-reveal style={`--i:${index}`}>
+                  <span class="initials" aria-hidden="true">{authors[0]?.initials ?? '—'}</span>
+                  <span>
+                    <span class="reflection-title">{entry.data.title}</span>
+                    <span class="reflection-meta">
+                      {authors.map((author) => author.name).join(', ')} · {contentLabel(entry)} ·{' '}
+                      {formatDate(entry.data.publishedAt)}
+                    </span>
+                    <span class="reflection-desc">{entry.data.description}</span>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <h2>No pieces published yet</h2>
+            <p>This group will appear once the individual submissions have been reviewed.</p>
+          </div>
+        )}
+      </section>
+    ))}
+
+    <section class="section" aria-labelledby="conclusion-link">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="conclusion-link">The group conclusion</h2>
+          <p class="section-sub">The individual pieces above feed into a separate 300–600-word conclusion, published with the About section.</p>
+        </div>
+        <a class="link-arrow" href="/about#conclusion">Read the conclusion <Icon name="arrow" /></a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

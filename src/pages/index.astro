@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PublicationRow from '../components/PublicationRow.astro';
+import RosterCard from '../components/RosterCard.astro';
+import {
+  allCategories,
+  allLocations,
+  byline,
+  formatDate,
+  getPublished,
+  ofType,
+  site,
+} from '../lib/content';
+
+const published = await getPublished();
+const editorial = published.find((entry) => entry.data.featured);
+const analyses = ofType(published, 'critical-analysis');
+const reflections = ofType(published, 'academic-reflection');
+const encounters = ofType(published, 'literary-encounter');
+const recent = published
+  .filter((entry) => entry.data.contentType !== 'final-conclusion')
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 6);
+
+const counts = new Map<string, number>();
+for (const entry of analyses) {
+  if (entry.data.category) counts.set(entry.data.category, (counts.get(entry.data.category) ?? 0) + 1);
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  description: site.mission,
+  inLanguage: 'en',
+  publisher: { '@type': 'Organization', name: site.groupName },
+};
+---
+<BaseLayout title={site.name} description={site.mission} jsonLd={jsonLd}>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 class="hero-title" id="hero-title">
+          Reading the world, <em>otherwise.</em>
+        </h1>
+        <p class="hero-lede">
+          A student-run literary magazine on contemporary social issues. We read five books
+          closely, follow them to the places that made them, and argue about what criticism is
+          for.
+        </p>
+        <div class="hero-links">
+          <a class="btn" href="#recent">Start reading <Icon name="arrow" /></a>
+          <a class="link-arrow" href="/reflections">The group’s reflections <Icon name="arrow" /></a>
+        </div>
+        <p class="hero-credit">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">
+            {analyses.length} critical analyses · {reflections.length} reflections ·
+            {encounters.length} encounters · {allLocations.length} places
+          </span>
+        </p>
+      </div>
+
+      <RosterCard />
+    </section>
+  </div>
+
+  {editorial && (
+    <section class="section" aria-labelledby="featured-title" id="featured">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="featured-title">Featured editorial</h2>
+            <p class="section-sub">The group’s public-facing argument, written for readers outside the seminar room.</p>
+          </div>
+          <span class="label">One · Group</span>
+        </div>
+
+        <article class="featured-leaf" data-reveal>
+          <span class="bookmark" aria-hidden="true"></span>
+          <div class="featured-grid">
+            <div>
+              <p class="label" style="margin-bottom:0.7rem">Group editorial</p>
+              <h3 class="featured-title">
+                <a href={`/articles/${editorial.id}`}>{editorial.data.title}</a>
+              </h3>
+              <p class="featured-desc">{editorial.data.description}</p>
+              <p class="hero-credit" style="margin-top:1.2rem">
+                <a class="link-arrow" href={`/articles/${editorial.id}`}>
+                  Read the editorial <Icon name="arrow" />
+                </a>
+              </p>
+            </div>
+            <div class="featured-aside">
+              <div class="featured-meta">
+                <span>{byline(editorial)}</span>
+                <span>{formatDate(editorial.data.publishedAt)}</span>
+                <span>MLA citations · English</span>
+              </div>
+              <p>
+                Why literary criticism still matters in a year of climate records, algorithmic
+                feeds and border politics.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="recent-title" id="recent">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="recent-title">Recent criticism</h2>
+          <p class="section-sub">Close readings of five novels, grouped by the course topics they address.</p>
+        </div>
+        <a class="link-arrow" href="/articles">All articles <Icon name="arrow" /></a>
+      </div>
+
+      <ol class="index-list">
+        {recent.map((entry, index) => (
+          <PublicationRow entry={entry} index={index} />
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="topics-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="topics-title">Five topics, four categories</h2>
+          <p class="section-sub">The course maps five theoretical topics onto four portfolio categories. We keep the full index visible.</p>
+        </div>
+        <span class="label">Course coverage</span>
+      </div>
+
+      <ul class="topic-list">
+        {allCategories.map((category) => (
+          <li>
+            <a class="topic-link" href={`/articles/category/${category.id}`}>
+              <span class="topic-tab" aria-hidden="true">{category.label.charAt(0)}</span>
+              <span>
+                <span class="topic-label">{category.label}</span>
+                <span class="topic-topic">{category.courseTopic}</span>
+                <span class="topic-desc">{category.description}</span>
+                <span class="index-authors">{counts.get(category.id) ?? 0} critical {counts.get(category.id) === 1 ? 'analysis' : 'analyses'}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="map-note" aria-labelledby="map-title" data-reveal>
+      <svg class="map-sketch" viewBox="0 0 800 240" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+        <path d="M-20 176c88-24 138 8 214-14s152-62 238-42 150 56 246 26 108-48 142-48" />
+        <path d="M-20 198c92-22 146 6 222-16s150-58 234-40 152 54 248 24 108-46 142-46" opacity=".65" />
+        <path d="M-20 222c96-20 154 4 230-18s148-54 230-38 154 52 250 22 108-44 142-44" opacity=".4" />
+        <path d="M64 44c58-16 98 10 154 0s94-34 150-24 92 30 138 22" opacity=".5" />
+        <circle cx="196" cy="152" r="4.5" fill="currentColor" stroke="none" />
+        <circle cx="404" cy="124" r="4.5" fill="currentColor" stroke="none" />
+        <circle cx="628" cy="150" r="4.5" fill="currentColor" stroke="none" />
+      </svg>
+      <div class="map-note-copy">
+        <p class="label label--ink">Literary map</p>
+        <h3 id="map-title">{allLocations.length} places, five texts</h3>
+        <p>
+          From Lorain, Ohio to the Sundarbans: an interactive map of the real geographies behind
+          the writing, with an equivalent text list for every location.
+        </p>
+      </div>
+      <a class="link-arrow" href="/literary-map">Open the map <Icon name="arrow" /></a>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="journey-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="journey-title">The academic journey</h2>
+          <p class="section-sub">Four individual reflections, four literary encounters and the group’s final conclusion answer the course’s closing question.</p>
+        </div>
+        <a class="link-arrow" href="/about#conclusion">Read the conclusion <Icon name="arrow" /></a>
+      </div>
+
+      <ol class="index-list">
+        {reflections.slice(0, 4).map((entry, index) => (
+          <PublicationRow entry={entry} index={index} />
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>

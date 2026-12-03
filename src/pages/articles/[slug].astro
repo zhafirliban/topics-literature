@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PublicationRow from '../../components/PublicationRow.astro';
+import ShareButton from '../../components/ShareButton.astro';
+import { render } from 'astro:content';
+import {
+  authorUrl,
+  authorsOf,
+  byline,
+  categoryOf,
+  contentLabel,
+  formatDate,
+  formatIso,
+  getPublished,
+  locationsOf,
+  site,
+  type Publication,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const published = await getPublished();
+  return published
+    .filter(
+      (entry) =>
+        entry.data.contentType === 'critical-analysis' || entry.data.contentType === 'editorial',
+    )
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: Publication;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const authors = authorsOf(entry);
+const category = categoryOf(entry);
+const places = locationsOf(entry);
+const published = await getPublished();
+const related = published
+  .filter(
+    (item) =>
+      item.id !== entry.id &&
+      (item.data.contentType === 'critical-analysis' || item.data.contentType === 'editorial') &&
+      (entry.data.category ? item.data.category === entry.data.category : item.data.featured),
+  )
+  .slice(0, 2);
+const canonical = new URL(`/articles/${entry.id}`, site.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: formatIso(entry.data.publishedAt),
+  dateModified: formatIso(entry.data.updatedAt ?? entry.data.publishedAt),
+  inLanguage: 'en',
+  url: canonical,
+  mainEntityOfPage: canonical,
+  author: authors.map((author) => ({ '@type': 'Person', name: author.name })),
+  publisher: { '@type': 'Organization', name: site.name, url: site.url },
+  articleSection: category?.label ?? 'Editorial',
+};
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  kind="article"
+  publishedAt={entry.data.publishedAt}
+  updatedAt={entry.data.updatedAt}
+  authorNames={authors.map((author) => author.name)}
+  section={category?.label ?? 'Editorial'}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/articles">Articles</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{entry.data.title}</span>
+      </nav>
+      <p class="label" style="margin-bottom:0.7rem">{contentLabel(entry)}</p>
+      <h1 class="page-title">{entry.data.title}</h1>
+      <p class="page-lede">{entry.data.description}</p>
+      <div class="page-meta">
+        {authors.map((author, index) => (
+          <>
+            <a href={authorUrl(author)}>{author.name}</a>
+            {index < authors.length - 1 && <span aria-hidden="true">,</span>}
+          </>
+        ))}
+        <span class="dot" aria-hidden="true"></span>
+        <time datetime={entry.data.publishedAt.toISOString()}>{formatDate(entry.data.publishedAt)}</time>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{site.citationStyle}</span>
+      </div>
+    </header>
+
+    <div class="article-grid">
+      <aside class="article-rail" data-pagefind-ignore aria-label="Article details">
+        <div class="rail-block">
+          <span class="label">Published</span>
+          <p><time datetime={entry.data.publishedAt.toISOString()}>{formatDate(entry.data.publishedAt)}</time></p>
+        </div>
+
+        <div class="rail-block">
+          <span class="label">Author{authors.length > 1 ? 's' : ''}</span>
+          {authors.map((author) => (
+            <a href={authorUrl(author)}>{author.name}</a>
+          ))}
+        </div>
+
+        {category && (
+          <div class="rail-block">
+            <span class="label">Filed under</span>
+            <a href={`/articles/category/${category.id}`}>{category.label}</a>
+          </div>
+        )}
+
+        {places.length > 0 && (
+          <div class="rail-block">
+            <span class="label">Places</span>
+            {places.map((place) => (
+              <a href={`/literary-map#${place.id}`}>{place.name}</a>
+            ))}
+          </div>
+        )}
+
+        <ShareButton url={canonical} title={entry.data.title} />
+      </aside>
+
+      <article>
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="article-foot" data-pagefind-ignore>
+          <span>By {byline(entry)} · {formatDate(entry.data.publishedAt)}</span>
+          <a href="/articles">Back to articles</a>
+        </footer>
+      </article>
+    </div>
+
+    {related.length > 0 && (
+      <section class="section" aria-labelledby="related-title" style="padding-top:0">
+        <div class="section-head">
+          <h2 class="section-title" id="related-title">Read next</h2>
+          <a class="link-arrow" href="/articles">All articles <Icon name="arrow" /></a>
+        </div>
+        <ol class="index-list">
+          {related.map((item, index) => (
+            <PublicationRow entry={item} index={index} showDate={false} />
+          ))}
+        </ol>
+      </section>
+    )}
+  </div>
+</BaseLayout>

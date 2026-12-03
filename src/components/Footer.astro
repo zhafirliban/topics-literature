@@ -1,0 +1,48 @@
+---
+import { allAuthors, site } from '../lib/content';
+---
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="footer-mark">Literary Hub</p>
+        <p>{site.mission}</p>
+      </div>
+
+      <div>
+        <h2>Read</h2>
+        <ul class="footer-list">
+          <li><a href="/articles">Articles</a></li>
+          <li><a href="/reflections">Reflections</a></li>
+          <li><a href="/literary-map">Literary map</a></li>
+          <li><a href="/search">Search</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>About</h2>
+        <ul class="footer-list">
+          <li><a href="/about">Mission &amp; journey</a></li>
+          <li><a href="/about#contributors">Contributors</a></li>
+          <li><a href="/about#conclusion">Final conclusion</a></li>
+          <li><a href="/about#coverage">Topic coverage</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Colophon</h2>
+        <div class="footer-colophon">
+          <span>{site.course}</span>
+          <span>{site.term} · {site.citationStyle}</span>
+          <span>{allAuthors.length} contributors</span>
+          <span>Built with Astro · hosted statically</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-base">
+      <span>Student project · {site.term}. Content licensed for coursework review.</span>
+      <span><a href="/about">About this site</a> · <a href="#main">Back to top</a></span>
+    </div>
+  </div>
+</footer>

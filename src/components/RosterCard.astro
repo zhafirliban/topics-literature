@@ -1,0 +1,29 @@
+---
+import { allAuthors, site } from '../lib/content';
+---
+<aside class="roster" aria-label="Project record" data-reveal style="--i:1">
+  <div class="roster-head">
+    <span class="label label--ink">Project record</span>
+    <span class="label">{site.term}</span>
+  </div>
+
+  <p class="roster-note">
+    Four contributors, five theoretical topics, one public magazine. Names and student IDs
+    appear here as required by the course brief.
+  </p>
+
+  <ul class="roster-list">
+    {allAuthors.map((author) => (
+      <li>
+        <a class="roster-name" href={`/authors/${author.id}`}>{author.name}</a>
+        <span class="roster-id" data-pagefind-ignore>{author.studentId}</span>
+      </li>
+    ))}
+  </ul>
+
+  <dl class="roster-meta">
+    <div><dt>Course</dt><dd>{site.course}</dd></div>
+    <div><dt>Citation</dt><dd>{site.citationStyle}</dd></div>
+    <div><dt>Group</dt><dd>{site.groupName}</dd></div>
+  </dl>
+</aside>
